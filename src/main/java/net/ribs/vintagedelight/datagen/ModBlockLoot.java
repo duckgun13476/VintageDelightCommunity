@@ -139,7 +139,7 @@ public class ModBlockLoot extends BlockLootSubProvider {
     }
 
     private LootTable.Builder wildCropDrops(Block block, Item seedItem, Item produceItem) {
-        var table = createSelfDropDispatchTable(block, hasShears(), applyExplosionCondition(block, LootItem.lootTableItem(block)));
+        var table = LootTable.lootTable();
         if (produceItem != null) {
             table.withPool(optionalWildProduce(produceItem));
         }
