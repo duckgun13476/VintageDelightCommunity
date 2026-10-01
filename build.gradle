@@ -118,6 +118,8 @@ tasks.register('fermentingJarInsertionRegression', JavaExec) {
     dependsOn tasks.named('testClasses')
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'net.ribs.vintagedelight.block.entity.FermentingJarInsertionRegression'
+    workingDir = layout.buildDirectory.dir('fermentingJarRegression').get().asFile
+    doFirst { workingDir.mkdirs() }
 }
 
 tasks.named('check') {
