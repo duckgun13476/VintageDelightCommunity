@@ -74,75 +74,13 @@ public class FermentingJarItemHandler implements IItemHandler {
         return exposedSlots[slot];
     }
 
-    private boolean isInputView(@Nullable Direction side, int[] exposedSlots) {
-        return side == Direction.UP && exposedSlots.length == FermentingJarBlockEntity.INPUT_SLOT_COUNT;
-    }
-
     public ItemStack getStackInSlot(int slot, int[] exposedSlots) {
         return itemHandler.getStackInSlot(mapSlot(slot, exposedSlots));
     }
 
     public ItemStack insertItem(int slot, ItemStack stack, @Nullable Direction side, boolean simulate,
                                 int[] exposedSlots) {
-        if (isInputView(side, exposedSlots) && !stack.isEmpty()) {
-            ItemStack remaining = stack.copy();
-            ItemStack single = stack.copyWithCount(1);
-            int[] emptyCandidates = new int[exposedSlots.length];
-            int emptyCount = 0;
-
-            for (int exposedSlot : exposedSlots) {
-                if (!itemHandler.getStackInSlot(exposedSlot).isEmpty()) {
-                    continue;
-                }
-                if (!itemHandler.insertItem(exposedSlot, single, true).isEmpty()) {
-                    continue;
-                }
-                emptyCandidates[emptyCount++] = exposedSlot;
-            }
-
-            for (int i = 0; i < emptyCount && !remaining.isEmpty(); ++i) {
-                if (itemHandler.insertItem(emptyCandidates[i], single, simulate).isEmpty()) {
-                    remaining.shrink(1);
-                }
-            }
-
-            while (!remaining.isEmpty()) {
-                int bestSlot = -1;
-                int bestCount = Integer.MAX_VALUE;
-
-                for (int exposedSlot : exposedSlots) {
-                    ItemStack slotStack = itemHandler.getStackInSlot(exposedSlot);
-                    if (slotStack.isEmpty()) {
-                        continue;
-                    }
-                    if (!ItemStack.isSameItemSameComponents(slotStack, remaining)) {
-                        continue;
-                    }
-                    if (!itemHandler.insertItem(exposedSlot, single, true).isEmpty()) {
-                        continue;
-                    }
-
-                    int count = slotStack.getCount();
-                    if (count < bestCount) {
-                        bestCount = count;
-                        bestSlot = exposedSlot;
-                    }
-                }
-
-                if (bestSlot == -1) {
-                    break;
-                }
-
-                int beforeCount = remaining.getCount();
-                remaining = itemHandler.insertItem(bestSlot, remaining, simulate);
-                if (remaining.getCount() == beforeCount) {
-                    break;
-                }
-            }
-
-            return remaining;
-        }
-
+        // IItemHandler insertion is scoped to the requested slot, including simulation.
         return itemHandler.insertItem(mapSlot(slot, exposedSlots), stack, simulate);
     }
 
