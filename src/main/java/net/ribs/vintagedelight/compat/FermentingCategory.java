@@ -88,10 +88,24 @@ public class FermentingCategory implements IRecipeCategory<FermentingRecipe> {
 
         int processingTime = recipe.getProcessingTime();
         if (processingTime > 0) {
-            int minutes = processingTime / (20 * 60);
-            String processingTimeText = String.format("%dmin", minutes);
-            guiGraphics.drawString(Minecraft.getInstance().font, processingTimeText, 100 + offsetX, 10 + offsetY, Color.gray.getRGB(), false);
+            Component duration = formatDuration(processingTime);
+            var font = Minecraft.getInstance().font;
+            int textX = getWidth() - font.width(duration) - 6;
+            guiGraphics.drawString(font, duration, textX, 10 + offsetY, Color.gray.getRGB(), false);
         }
+    }
+
+    private static Component formatDuration(int processingTime) {
+        int totalSeconds = (int) ((processingTime + 19L) / 20);
+        int minutes = totalSeconds / 60;
+        int seconds = totalSeconds % 60;
+        if (minutes == 0) {
+            return Component.translatable("vintagedelight.jei.duration.seconds", seconds);
+        }
+        if (seconds == 0) {
+            return Component.translatable("vintagedelight.jei.duration.minutes", minutes);
+        }
+        return Component.translatable("vintagedelight.jei.duration.minutes_seconds", minutes, seconds);
     }
 
 }

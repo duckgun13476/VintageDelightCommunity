@@ -155,6 +155,9 @@
     "tooltip.farmersdelight.nut_milk_bottle": "清除1个效果",
     "gui.jei.category.fermenting.time.seconds": "发酵时间",
 
+    "vintagedelight.jei.duration.seconds": "%s 秒",
+    "vintagedelight.jei.duration.minutes": "%s 分钟",
+    "vintagedelight.jei.duration.minutes_seconds": "%s 分 %s 秒",
     "vintagedelight.jei.info.salt_block": "放在水源附近可以缓慢析出盐分",
     "vintagedelight.jei.info.evaporator": "放在水源附近可以比盐块更快速地析出盐分",
     "vintagedelight.jei.info.organic_compost": "发酵产出的有机酵渣，可作为强效化肥，也可用于合成有机肥料",
