@@ -20,8 +20,8 @@ public class SaltBlock extends Block {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
-        super.tick(state, world, pos, random);
+    protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        super.randomTick(state, world, pos, random);
         if (!world.isClientSide) {
             if (random.nextFloat() < calculateGrowthProbability()) {
                 this.checkAndGrowSaltLayer(world, pos);
