@@ -77,7 +77,12 @@ public class FermentingJarMenu extends AbstractContainerMenu {
     public int getScaledProgress(int arrowWidth) {
         int progress = this.data.get(0);
         int maxProgress = this.data.get(1);
-        return maxProgress > 0 ? progress * arrowWidth / maxProgress : 0;
+        if (maxProgress <= 0 || arrowWidth <= 0) {
+            return 0;
+        }
+
+        int boundedProgress = Math.clamp(progress, 0, maxProgress);
+        return (int) ((long) boundedProgress * arrowWidth / maxProgress);
     }
 
     @Override

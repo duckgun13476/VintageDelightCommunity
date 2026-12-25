@@ -159,7 +159,7 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
                 ItemStack result = recipe.getResultItem(pLevel.registryAccess());
                 ItemStack secondaryResult = recipe.getSecondaryResultItem();
                 maxProgress = recipe.getProcessingTime();
-                increaseCraftingProgress();
+                progress = Math.clamp((long) progress + 1, 0, Math.max(0, maxProgress));
                 if (hasProgressFinished() && canOutput(result, secondaryResult)) {
                     craftItem();
                     resetProgress();
@@ -276,10 +276,6 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
 
     private boolean hasProgressFinished() {
         return progress >= maxProgress;
-    }
-
-    private void increaseCraftingProgress() {
-        progress++;
     }
 
     private void resetProgress() {
