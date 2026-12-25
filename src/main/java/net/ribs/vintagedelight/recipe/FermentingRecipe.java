@@ -94,6 +94,11 @@ public class FermentingRecipe implements Recipe<FermentingRecipeInput> {
     }
 
     @Override
+    public boolean isSpecial() {
+        return true; // Fermenting recipes are displayed by the jar's JEI category.
+    }
+
+    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return true;
     }

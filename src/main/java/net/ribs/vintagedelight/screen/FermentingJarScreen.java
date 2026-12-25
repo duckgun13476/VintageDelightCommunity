@@ -14,8 +14,11 @@ public class FermentingJarScreen extends AbstractContainerScreen<FermentingJarMe
             ResourceLocation.fromNamespaceAndPath(VintageDelight.MODID, "textures/gui/fermenting_jar_gui.png");
     private static final int BACKGROUND_WIDTH = 176;
     private static final int BACKGROUND_HEIGHT = 166;
+    private static final int PROGRESS_ARROW_X = 84;
+    private static final int PROGRESS_ARROW_Y = 47;
     private static final int PROGRESS_ARROW_U = 176;
-    private static final int PROGRESS_ARROW_V = 0;
+    private static final int PROGRESS_ARROW_V = 15;
+    private static final int PROGRESS_ARROW_WIDTH = 24;
     private static final int PROGRESS_ARROW_HEIGHT = 17;
 
     public FermentingJarScreen(FermentingJarMenu pMenu, Inventory pPlayerInventory, Component pTitle) {
@@ -45,9 +48,9 @@ public class FermentingJarScreen extends AbstractContainerScreen<FermentingJarMe
 
     private void renderProgressArrow(GuiGraphics guiGraphics, int x, int y) {
         if (menu.isCrafting()) {
-            int arrowX = x + 84;
-            int arrowY = y + 32;
-            int drawWidth = menu.getScaledProgress();
+            int arrowX = x + PROGRESS_ARROW_X;
+            int arrowY = y + PROGRESS_ARROW_Y;
+            int drawWidth = menu.getScaledProgress(PROGRESS_ARROW_WIDTH);
             guiGraphics.blit(TEXTURE, arrowX, arrowY, PROGRESS_ARROW_U, PROGRESS_ARROW_V, drawWidth, PROGRESS_ARROW_HEIGHT);
         }
     }
