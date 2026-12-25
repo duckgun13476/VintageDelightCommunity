@@ -60,7 +60,7 @@ public class FermentingRecipe implements Recipe<FermentingRecipeInput> {
             }
         }
 
-        if (!containerIngredient.isEmpty() && !containerIngredient.test(input.getItem(CONTAINER_SLOT))) {
+        if (requiresContainer() && !containerIngredient.test(input.getItem(CONTAINER_SLOT))) {
             return false;
         }
 
@@ -73,6 +73,10 @@ public class FermentingRecipe implements Recipe<FermentingRecipeInput> {
 
     public ItemStack getSecondaryResultItem() {
         return secondaryOutput.copy();
+    }
+
+    public boolean requiresContainer() {
+        return !containerIngredient.isEmpty();
     }
 
     public int getProcessingTime() {

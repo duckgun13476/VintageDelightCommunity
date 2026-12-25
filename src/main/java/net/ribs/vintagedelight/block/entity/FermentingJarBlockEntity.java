@@ -212,8 +212,11 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
             if (!secondaryResult.isEmpty()) {
                 placeOutput(SECOND_OUTPUT_SLOT, secondaryResult);
             }
-            for (int i = FIRST_INGREDIENT_SLOT; i <= CONTAINER_SLOT; i++) {
+            for (int i = FIRST_INGREDIENT_SLOT; i <= LAST_INPUT_SLOT; i++) {
                 itemHandler.extractItem(i, 1, false);
+            }
+            if (recipe.requiresContainer()) {
+                itemHandler.extractItem(CONTAINER_SLOT, 1, false);
             }
         }
     }

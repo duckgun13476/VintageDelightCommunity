@@ -116,10 +116,13 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.register('fermentingJarInsertionRegression', JavaExec) {
     dependsOn tasks.named('testClasses')
-    classpath = sourceSets.test.runtimeClasspath
+    classpath = sourceSets.test.runtimeClasspath - files(sourceSets.main.output.resourcesDir)
     mainClass = 'net.ribs.vintagedelight.block.entity.FermentingJarInsertionRegression'
     workingDir = layout.buildDirectory.dir('fermentingJarRegression').get().asFile
+    def receipt = layout.buildDirectory.file('fermentingJarRegression/passed.txt')
+    outputs.file(receipt)
     doFirst { workingDir.mkdirs() }
+    doLast { receipt.get().asFile.setText('FERMENTING_JAR_INSERTION_REGRESSION_OK\n', 'UTF-8') }
 }
 
 tasks.named('check') {
