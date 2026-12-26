@@ -1,0 +1,17 @@
+{
+  "containers": [
+    {
+      "filled": ["vintagedelight:honey_mason_jar"],
+      "empty": "vintagedelight:mason_jar",
+      "capacity": 3
+    }
+  ],
+  "food": {
+    "divider": 1,
+    "item": "minecraft:honey_bottle"
+  },
+  "flowing_texture": "moonlight:block/soft_fluids/honey_liquid",
+  "still_texture": "moonlight:block/soft_fluids/honey_liquid",
+  "tint_method": "no_tint",
+  "translation_key": "item.minecraft.honey_bottle"
+}
