@@ -30,7 +30,7 @@ public class VineTrunkPlacer extends TrunkPlacer {
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, int freeTreeHeight, BlockPos startPos, TreeConfiguration config) {
         List<FoliagePlacer.FoliageAttachment> foliageAttachments = new ArrayList<>();
         BlockPos.MutableBlockPos mutablePos = startPos.mutable();
-        int height = getTreeHeight(random);
+        int height = freeTreeHeight;
         BlockPos topPosition = null;
         for (int y = 0; y < height; y++) {
             int thickness = calculateThickness(y, height);
