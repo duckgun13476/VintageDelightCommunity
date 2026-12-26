@@ -152,6 +152,7 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
     }
 
     public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
+        int previousProgress = progress;
         if (!pLevel.isClientSide && hasRecipe()) {
             Optional<FermentingRecipe> recipeOpt = getCurrentRecipe();
             if (recipeOpt.isPresent()) {
@@ -167,6 +168,9 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
             } else {
                 resetProgress();
             }
+        }
+        if (!pLevel.isClientSide && progress != previousProgress) {
+            pLevel.blockEntityChanged(pPos);
         }
     }
 
