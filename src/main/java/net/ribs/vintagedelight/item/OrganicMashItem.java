@@ -26,11 +26,13 @@ public class OrganicMashItem extends BoneMealItem {
             boolean success = false;
             int numberOfApplications = 3;
             for (int i = 0; i < numberOfApplications; i++) {
-                success |= super.applyBonemeal(itemStack, level, blockpos, player);
+                success |= BoneMealItem.applyBonemeal(itemStack.copy(), level, blockpos, player);
             }
             if (success) {
                 level.levelEvent(2005, blockpos, 0);
-                itemStack.shrink(1);
+                if (player == null || !player.getAbilities().instabuild) {
+                    itemStack.shrink(1);
+                }
                 return InteractionResult.sidedSuccess(false);
             }
         }
