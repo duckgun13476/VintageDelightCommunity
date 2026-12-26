@@ -11,7 +11,7 @@
       "item": "vintagedelight:magic_vine"
     }
   ],
-  "processingTime": 50,
+  "processing_time": 50,
   "results": [
     {
       "id": "vintagedelight:stripped_magic_vine"
