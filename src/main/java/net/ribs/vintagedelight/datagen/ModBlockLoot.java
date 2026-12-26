@@ -1,5 +1,6 @@
 package net.ribs.vintagedelight.datagen;
 
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.neoforge.common.Tags;
 import net.ribs.vintagedelight.block.GearoBerryBushBlock;
+import net.ribs.vintagedelight.block.MasonJarBlock;
 import net.ribs.vintagedelight.block.OatBlock;
 import net.ribs.vintagedelight.block.SaltLayerBlock;
 import net.ribs.vintagedelight.init.ModBlocks;
@@ -64,16 +66,16 @@ public class ModBlockLoot extends BlockLootSubProvider {
         dropSelf(ModBlocks.OAT_BALE.get());
         dropSelf(ModBlocks.CHEESE_MOLD.get());
         dropSelf(ModBlocks.LUSH_GRASS_BLOCK.get());
-        dropSelf(ModBlocks.EMPTY_MASON_JAR.get());
-        dropSelf(ModBlocks.VINEGAR_JAR.get());
-        dropSelf(ModBlocks.PEPPER_JAM_JAR.get());
-        dropSelf(ModBlocks.GEARO_BERRY_JAM_JAR.get());
-        dropSelf(ModBlocks.SWEET_BERRY_JAM_JAR.get());
-        dropSelf(ModBlocks.GLOW_BERRY_JAM_JAR.get());
-        dropSelf(ModBlocks.APPLE_SAUCE_JAR.get());
-        dropSelf(ModBlocks.NUT_MASH_JAR.get());
-        dropSelf(ModBlocks.RELISH_JAR.get());
-        dropSelf(ModBlocks.HONEY_JAR.get());
+        add(ModBlocks.EMPTY_MASON_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.VINEGAR_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.PEPPER_JAM_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.GEARO_BERRY_JAM_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.SWEET_BERRY_JAM_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.GLOW_BERRY_JAM_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.APPLE_SAUCE_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.NUT_MASH_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.RELISH_JAR.get(), this::masonJarDrops);
+        add(ModBlocks.HONEY_JAR.get(), this::masonJarDrops);
         add(ModBlocks.GOLDEN_EGG.get(), goldenEggDrops());
         dropSelf(ModBlocks.EVAPORATOR.get());
         dropSelf(ModBlocks.SALT_BLOCK.get());
@@ -117,6 +119,18 @@ public class ModBlockLoot extends BlockLootSubProvider {
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return ModBlocks.BLOCKS.getEntries().stream().map(holder -> (Block) holder.get()).toList();
+    }
+
+    private LootTable.Builder masonJarDrops(Block block) {
+        var jars = LootItem.lootTableItem(block);
+        for (int count = 2; count <= MasonJarBlock.MAX_JARS; count++) {
+            jars.apply(SetItemCountFunction.setCount(ConstantValue.exactly(count))
+                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                            .setProperties(StatePropertiesPredicate.Builder.properties()
+                                    .hasProperty(MasonJarBlock.JARS, count))));
+        }
+        return LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1)).add(applyExplosionDecay(block, jars)));
     }
 
     private LootPool.Builder shearsOrFortuneCropDrops(Block block, Item seedItem) {
