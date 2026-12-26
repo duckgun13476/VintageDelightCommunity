@@ -14,6 +14,10 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.util.RecipeMatcher;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class FermentingRecipe implements Recipe<FermentingRecipeInput> {
     private static final int FIRST_INPUT_SLOT = 0;
@@ -41,30 +45,22 @@ public class FermentingRecipe implements Recipe<FermentingRecipeInput> {
             return false;
         }
 
-        NonNullList<Ingredient> requiredIngredients = NonNullList.create();
-        requiredIngredients.addAll(inputItems);
+        List<ItemStack> ingredientsInJar = new ArrayList<>(LAST_INPUT_SLOT - FIRST_INPUT_SLOT + 1);
         for (int i = FIRST_INPUT_SLOT; i <= LAST_INPUT_SLOT; i++) {
             ItemStack itemInSlot = input.getItem(i);
             if (!itemInSlot.isEmpty()) {
-                boolean matched = false;
-                for (Ingredient ingredient : requiredIngredients) {
-                    if (ingredient.test(itemInSlot)) {
-                        requiredIngredients.remove(ingredient);
-                        matched = true;
-                        break;
-                    }
-                }
-                if (!matched) {
-                    return false;
-                }
+                ingredientsInJar.add(itemInSlot);
             }
+        }
+        if (ingredientsInJar.size() != inputItems.size()) {
+            return false;
         }
 
         if (requiresContainer() && !containerIngredient.test(input.getItem(CONTAINER_SLOT))) {
             return false;
         }
 
-        return requiredIngredients.isEmpty();
+        return ingredientsInJar.isEmpty() || RecipeMatcher.findMatches(ingredientsInJar, inputItems) != null;
     }
 
     public boolean matches(SimpleContainer container, Level level) {
