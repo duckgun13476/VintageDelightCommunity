@@ -2,6 +2,8 @@ package net.ribs.vintagedelight.block.entity;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,6 +22,7 @@ public final class FermentingJarInsertionRegression {
         // Vanilla bootstrap consults NeoForge's list when initializing feature flags.
         LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
         Bootstrap.bootStrap();
+        checkOutputComponents();
         for (int slot = 0; slot < 6; slot++) {
             ItemStackHandler inventory = new ItemStackHandler(9);
             IItemHandler top = new FermentingJarItemHandler(inventory).forSide(Direction.UP);
@@ -76,5 +79,22 @@ public final class FermentingJarInsertionRegression {
 
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    private static void checkOutputComponents() {
+        ItemStackHandler inventory = new ItemStackHandler(9);
+        for (int slot : new int[]{7, 8}) {
+            ItemStack output = new ItemStack(Items.APPLE, 2);
+            output.set(DataComponents.CUSTOM_NAME, Component.literal("Preserved"));
+            output.set(DataComponents.MAX_STACK_SIZE, 4);
+            require(FermentingJarBlockEntity.canOutput(inventory, slot, output), "empty output slot");
+            require(!FermentingJarBlockEntity.canOutput(inventory, slot, output.copyWithCount(5)), "oversized output");
+            inventory.setStackInSlot(slot, output.copy());
+            require(FermentingJarBlockEntity.canOutput(inventory, slot, output), "exact fit");
+            require(!FermentingJarBlockEntity.canOutput(inventory, slot, output.copyWithCount(3)), "overflow");
+            output.set(DataComponents.CUSTOM_NAME, Component.literal("Other"));
+            require(!FermentingJarBlockEntity.canOutput(inventory, slot, output), "different components");
+            require(FermentingJarBlockEntity.canOutput(inventory, slot, ItemStack.EMPTY), "absent output");
+        }
     }
 }

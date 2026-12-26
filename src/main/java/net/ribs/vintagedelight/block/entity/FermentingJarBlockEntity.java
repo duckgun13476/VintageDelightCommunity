@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
@@ -157,12 +156,9 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
             Optional<FermentingRecipe> recipeOpt = getCurrentRecipe();
             if (recipeOpt.isPresent()) {
                 FermentingRecipe recipe = recipeOpt.get();
-                ItemStack result = recipe.getResultItem(pLevel.registryAccess());
-                ItemStack secondaryResult = recipe.getSecondaryResultItem();
                 maxProgress = recipe.getProcessingTime();
                 progress = Math.clamp((long) progress + 1, 0, Math.max(0, maxProgress));
-                if (hasProgressFinished() && canOutput(result, secondaryResult)) {
-                    craftItem();
+                if (hasProgressFinished() && craftItem(recipe)) {
                     resetProgress();
                 }
             } else {
@@ -172,17 +168,6 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
         if (!pLevel.isClientSide && progress != previousProgress) {
             pLevel.blockEntityChanged(pPos);
         }
-    }
-
-    private boolean canOutput(ItemStack result, ItemStack secondaryResult) {
-        boolean canOutputPrimary = result.isEmpty()
-                || (canInsertItemIntoOutputSlot(result.getItem(), FIRST_OUTPUT_SLOT)
-                && canInsertAmountIntoOutputSlot(result.getCount(), FIRST_OUTPUT_SLOT));
-        boolean canOutputSecondary = secondaryResult.isEmpty()
-                || (canInsertItemIntoOutputSlot(secondaryResult.getItem(), SECOND_OUTPUT_SLOT)
-                && canInsertAmountIntoOutputSlot(secondaryResult.getCount(), SECOND_OUTPUT_SLOT));
-
-        return canOutputPrimary && canOutputSecondary;
     }
 
     private boolean isRecipeValid() {
@@ -199,33 +184,38 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
         return slot >= FIRST_INGREDIENT_SLOT && slot <= CONTAINER_SLOT;
     }
 
-    private void craftItem() {
-        Optional<FermentingRecipe> recipeOpt = getCurrentRecipe();
-        if (recipeOpt.isEmpty() || level == null) {
-            return;
-        }
-
-        FermentingRecipe recipe = recipeOpt.get();
+    private boolean craftItem(FermentingRecipe recipe) {
         ItemStack result = recipe.getResultItem(level.registryAccess());
-        ItemStack secondaryResult = recipe.getSecondaryResultItem();
-
-        if (canOutput(result, secondaryResult)) {
-            if (!result.isEmpty()) {
-                placeOutput(FIRST_OUTPUT_SLOT, result);
-            }
-            if (!secondaryResult.isEmpty()) {
-                placeOutput(SECOND_OUTPUT_SLOT, secondaryResult);
-            }
-            for (int i = FIRST_INGREDIENT_SLOT; i <= LAST_INPUT_SLOT; i++) {
-                itemHandler.extractItem(i, 1, false);
-            }
-            if (recipe.requiresContainer()) {
-                itemHandler.extractItem(CONTAINER_SLOT, 1, false);
-            }
+        ItemStack secondary = recipe.getSecondaryResultItem();
+        if (!canOutput(itemHandler, FIRST_OUTPUT_SLOT, result)
+                || !canOutput(itemHandler, SECOND_OUTPUT_SLOT, secondary)) {
+            return false;
         }
+
+        placeOutput(FIRST_OUTPUT_SLOT, result);
+        placeOutput(SECOND_OUTPUT_SLOT, secondary);
+        for (int i = FIRST_INGREDIENT_SLOT; i <= LAST_INPUT_SLOT; i++) {
+            itemHandler.extractItem(i, 1, false);
+        }
+        if (recipe.requiresContainer()) {
+            itemHandler.extractItem(CONTAINER_SLOT, 1, false);
+        }
+        return true;
+    }
+
+    static boolean canOutput(IItemHandler inventory, int slot, ItemStack output) {
+        if (output.isEmpty()) return true;
+
+        ItemStack existing = inventory.getStackInSlot(slot);
+        if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, output)) {
+            return false;
+        }
+        int limit = Math.min(inventory.getSlotLimit(slot), output.getMaxStackSize());
+        return output.getCount() <= limit - existing.getCount();
     }
 
     private void placeOutput(int slot, ItemStack output) {
+        if (output.isEmpty()) return;
         ItemStack existingStack = itemHandler.getStackInSlot(slot);
         if (existingStack.isEmpty()) {
             itemHandler.setStackInSlot(slot, output.copy());
@@ -253,29 +243,6 @@ public class FermentingJarBlockEntity extends BlockEntity implements MenuProvide
                 .filter(recipe -> recipe.value().matches(new FermentingRecipeInput(inventory), level))
                 .map(net.minecraft.world.item.crafting.RecipeHolder::value)
                 .findFirst();
-    }
-
-    private boolean canInsertItemIntoOutputSlot(Item item, int slot) {
-        ItemStack existingStack = itemHandler.getStackInSlot(slot);
-        if (existingStack.isEmpty()) {
-            return true;
-        }
-        if (!existingStack.is(item)) {
-            return false;
-        }
-        int itemCount = existingStack.getCount();
-        int maxStackSize = existingStack.getMaxStackSize();
-        return itemCount < maxStackSize;
-    }
-
-    private boolean canInsertAmountIntoOutputSlot(int count, int slot) {
-        ItemStack existingStack = itemHandler.getStackInSlot(slot);
-        if (existingStack.isEmpty()) {
-            return true;
-        }
-        int existingCount = existingStack.getCount();
-        int maxStackSize = existingStack.getMaxStackSize();
-        return existingCount + count <= maxStackSize;
     }
 
     private boolean hasProgressFinished() {
